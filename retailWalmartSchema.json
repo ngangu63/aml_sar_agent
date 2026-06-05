@@ -1,0 +1,607 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Retail AML Enterprise Data Model",
+  "type": "object",
+
+  "definitions": {
+
+    "Party": {
+      "type": "object",
+      "properties": {
+        "partyId": { "type": "string" },
+        "partyType": {
+          "type": "string",
+          "enum": ["PERSON", "ORGANIZATION"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["ACTIVE", "INACTIVE"]
+        },
+        "createdDate": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+
+    "Person": {
+      "type": "object",
+      "properties": {
+        "partyId": { "type": "string" },
+        "firstName": { "type": "string" },
+        "lastName": { "type": "string" },
+        "dob": {
+          "type": "string",
+          "format": "date"
+        },
+        "ssn": { "type": "string" },
+        "phone": { "type": "string" },
+        "email": { "type": "string" },
+        "occupation": { "type": "string" }
+      }
+    },
+
+    "Organization": {
+      "type": "object",
+      "properties": {
+        "partyId": { "type": "string" },
+        "legalName": { "type": "string" },
+        "ein": { "type": "string" },
+        "businessType": { "type": "string" }
+      }
+    },
+
+    "Role": {
+      "type": "object",
+      "properties": {
+        "roleId": { "type": "string" },
+        "partyId": { "type": "string" },
+        "roleType": {
+          "type": "string",
+          "enum": [
+            "CUSTOMER",
+            "EMPLOYEE",
+            "STORE_MANAGER",
+            "CASHIER",
+            "SUPPLIER",
+            "BENEFICIAL_OWNER",
+            "ACCOUNT_HOLDER"
+          ]
+        }
+      }
+    },
+
+    "Relationship": {
+      "type": "object",
+      "properties": {
+        "relationshipId": { "type": "string" },
+        "fromPartyId": { "type": "string" },
+        "toPartyId": { "type": "string" },
+        "relationshipType": {
+          "type": "string",
+          "enum": [
+            "SAME_ADDRESS",
+            "SAME_PHONE",
+            "SAME_DEVICE",
+            "FAMILY_MEMBER",
+            "EMPLOYEE_OF",
+            "OWNS",
+            "CONTROLS",
+            "ASSOCIATED_WITH"
+          ]
+        }
+      }
+    },
+
+    "Customer360": {
+      "type": "object",
+      "properties": {
+        "customerId": { "type": "string" },
+        "partyId": { "type": "string" },
+        "riskRating": {
+          "type": "string",
+          "enum": ["LOW", "MEDIUM", "HIGH"]
+        },
+        "riskScore": { "type": "number" },
+        "totalSpend12Months": { "type": "number" },
+        "totalReturns12Months": { "type": "number" },
+        "cashPurchases12Months": { "type": "number" },
+        "giftCardPurchases12Months": { "type": "number" },
+        "storesVisited": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "devicesUsed": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "paymentMethods": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "linkedParties": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "lastReviewDate": {
+          "type": "string",
+          "format": "date"
+        }
+      }
+    },
+
+    "Store": {
+      "type": "object",
+      "properties": {
+        "storeId": { "type": "string" },
+        "storeNumber": { "type": "string" },
+        "storeName": { "type": "string" },
+        "address": { "type": "string" },
+        "city": { "type": "string" },
+        "state": { "type": "string" },
+        "country": { "type": "string" }
+      }
+    },
+
+    "Transaction": {
+      "type": "object",
+      "properties": {
+        "transactionId": { "type": "string" },
+        "customerId": { "type": "string" },
+        "storeId": { "type": "string" },
+        "cashierId": { "type": "string" },
+        "transactionType": {
+          "type": "string",
+          "enum": [
+            "PURCHASE",
+            "RETURN",
+            "EXCHANGE",
+            "GIFT_CARD_PURCHASE",
+            "MONEY_ORDER",
+            "WIRE_TRANSFER",
+            "CASH_DEPOSIT"
+          ]
+        },
+        "amount": { "type": "number" },
+        "currency": { "type": "string" },
+        "paymentMethod": {
+          "type": "string",
+          "enum": [
+            "CASH",
+            "CARD",
+            "CHECK",
+            "GIFT_CARD"
+          ]
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "receiptNumber": { "type": "string" },
+        "deviceId": { "type": "string" }
+      }
+    },
+
+    "Merchandise": {
+      "type": "object",
+      "properties": {
+        "sku": { "type": "string" },
+        "description": { "type": "string" },
+        "category": { "type": "string" },
+        "unitPrice": { "type": "number" }
+      }
+    },
+
+    "TransactionItem": {
+      "type": "object",
+      "properties": {
+        "transactionId": { "type": "string" },
+        "sku": { "type": "string" },
+        "quantity": { "type": "number" },
+        "extendedAmount": { "type": "number" }
+      }
+    },
+
+    "AMLTransactionProfile": {
+      "type": "object",
+      "properties": {
+        "profileId": { "type": "string" },
+        "customerId": { "type": "string" },
+        "dailyCashAmount": { "type": "number" },
+        "weeklyCashAmount": { "type": "number" },
+        "monthlyCashAmount": { "type": "number" },
+        "giftCardVolume": { "type": "number" },
+        "returnVolume": { "type": "number" },
+        "structuringRiskScore": { "type": "number" },
+        "storeHoppingScore": { "type": "number" },
+        "thresholdAvoidanceScore": { "type": "number" },
+        "highRiskMerchandiseScore": { "type": "number" }
+      }
+    },
+
+    "Scenario": {
+      "type": "object",
+      "properties": {
+        "scenarioId": { "type": "string" },
+        "scenarioName": { "type": "string" },
+        "scenarioType": {
+          "type": "string",
+          "enum": [
+            "STRUCTURING",
+            "THRESHOLD_AVOIDANCE",
+            "STORE_HOPPING",
+            "SMURFING",
+            "HIGH_RETURN_ACTIVITY",
+            "GIFT_CARD_ABUSE",
+            "REPEATED_MERCHANDISE_PURCHASES",
+            "HIGH_CASH_ACTIVITY"
+          ]
+        },
+        "enabled": { "type": "boolean" },
+        "thresholds": {
+          "type": "object"
+        }
+      }
+    },
+
+    "Rule": {
+      "type": "object",
+      "properties": {
+        "ruleId": { "type": "string" },
+        "scenarioId": { "type": "string" },
+        "ruleExpression": { "type": "string" },
+        "severity": {
+          "type": "string",
+          "enum": ["LOW", "MEDIUM", "HIGH", "CRITICAL"]
+        }
+      }
+    },
+
+    "Alert": {
+      "type": "object",
+      "properties": {
+        "alertId": { "type": "string" },
+        "customerId": { "type": "string" },
+        "scenarioId": { "type": "string" },
+        "alertScore": { "type": "number" },
+        "status": {
+          "type": "string",
+          "enum": [
+            "OPEN",
+            "UNDER_REVIEW",
+            "ESCALATED",
+            "CLOSED"
+          ]
+        },
+        "createdDate": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+
+    "Case": {
+      "type": "object",
+      "properties": {
+        "caseId": { "type": "string" },
+        "customerId": { "type": "string" },
+        "priority": {
+          "type": "string",
+          "enum": ["LOW", "MEDIUM", "HIGH", "CRITICAL"]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "OPEN",
+            "INVESTIGATING",
+            "SAR_REVIEW",
+            "CLOSED"
+          ]
+        }
+      }
+    },
+
+    "Workflow": {
+      "type": "object",
+      "properties": {
+        "workflowId": { "type": "string" },
+        "caseId": { "type": "string" },
+        "workflowType": { "type": "string" }
+      }
+    },
+
+    "WorkflowTask": {
+      "type": "object",
+      "properties": {
+        "taskId": { "type": "string" },
+        "workflowId": { "type": "string" },
+        "assignedTo": { "type": "string" },
+        "status": { "type": "string" }
+      }
+    },
+
+    "HumanApproval": {
+      "type": "object",
+      "properties": {
+        "approvalId": { "type": "string" },
+        "caseId": { "type": "string" },
+        "approvalType": {
+          "type": "string",
+          "enum": [
+            "SAR_SUBMISSION",
+            "CTR_SUBMISSION",
+            "CASE_CLOSURE"
+          ]
+        },
+        "decision": {
+          "type": "string",
+          "enum": [
+            "APPROVED",
+            "REJECTED"
+          ]
+        },
+        "approver": { "type": "string" },
+        "comments": { "type": "string" }
+      }
+    },
+
+    "Model": {
+      "type": "object",
+      "properties": {
+        "modelId": { "type": "string" },
+        "modelName": { "type": "string" },
+        "version": { "type": "string" },
+        "owner": { "type": "string" },
+        "approvalStatus": { "type": "string" },
+        "deploymentDate": {
+          "type": "string",
+          "format": "date"
+        }
+      }
+    },
+
+    "ModelScore": {
+      "type": "object",
+      "properties": {
+        "scoreId": { "type": "string" },
+        "modelId": { "type": "string" },
+        "customerId": { "type": "string" },
+        "score": { "type": "number" },
+        "reasonCodes": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+
+    "FeatureVector": {
+      "type": "object",
+      "properties": {
+        "featureVectorId": { "type": "string" },
+        "scoreId": { "type": "string" },
+        "features": {
+          "type": "object"
+        }
+      }
+    },
+
+    "AgentRecommendation": {
+      "type": "object",
+      "properties": {
+        "recommendationId": { "type": "string" },
+        "alertId": { "type": "string" },
+        "recommendation": { "type": "string" },
+        "confidence": { "type": "number" },
+        "explanation": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+
+    "AgentExecution": {
+      "type": "object",
+      "properties": {
+        "executionId": { "type": "string" },
+        "agentName": { "type": "string" },
+        "caseId": { "type": "string" },
+        "inputHash": { "type": "string" },
+        "outputHash": { "type": "string" },
+        "startTime": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "endTime": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "tokenUsage": { "type": "integer" }
+      }
+    },
+
+    "MCPToolExecution": {
+      "type": "object",
+      "properties": {
+        "toolExecutionId": { "type": "string" },
+        "executionId": { "type": "string" },
+        "toolName": { "type": "string" },
+        "toolVersion": { "type": "string" },
+        "inputPayloadHash": { "type": "string" },
+        "outputPayloadHash": { "type": "string" },
+        "executionTimestamp": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+
+    "Evidence": {
+      "type": "object",
+      "properties": {
+        "evidenceId": { "type": "string" },
+        "caseId": { "type": "string" },
+        "evidenceType": { "type": "string" }
+      }
+    },
+
+    "Document": {
+      "type": "object",
+      "properties": {
+        "documentId": { "type": "string" },
+        "caseId": { "type": "string" },
+        "documentType": { "type": "string" }
+      }
+    },
+
+    "Attachment": {
+      "type": "object",
+      "properties": {
+        "attachmentId": { "type": "string" },
+        "documentId": { "type": "string" },
+        "storageUri": { "type": "string" }
+      }
+    },
+
+    "NarrativeGeneration": {
+      "type": "object",
+      "properties": {
+        "narrativeId": { "type": "string" },
+        "caseId": { "type": "string" },
+        "generatedNarrative": { "type": "string" },
+        "llmModel": { "type": "string" }
+      }
+    },
+
+    "SARDecision": {
+      "type": "object",
+      "properties": {
+        "decisionId": { "type": "string" },
+        "caseId": { "type": "string" },
+        "decision": {
+          "type": "string",
+          "enum": ["FILE_SAR", "NO_SAR"]
+        }
+      }
+    },
+
+    "SAR": {
+      "type": "object",
+      "properties": {
+        "sarId": { "type": "string" },
+        "caseId": { "type": "string" },
+        "fincenTrackingNumber": { "type": "string" },
+        "status": {
+          "type": "string",
+          "enum": [
+            "DRAFT",
+            "PENDING_APPROVAL",
+            "APPROVED",
+            "SUBMITTED",
+            "ACKNOWLEDGED"
+          ]
+        }
+      }
+    },
+
+    "CTR": {
+      "type": "object",
+      "properties": {
+        "ctrId": { "type": "string" },
+        "customerId": { "type": "string" },
+        "cashAmount": { "type": "number" },
+        "transactionDate": {
+          "type": "string",
+          "format": "date"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "DRAFT",
+            "PENDING_APPROVAL",
+            "APPROVED",
+            "SUBMITTED",
+            "ACKNOWLEDGED"
+          ]
+        }
+      }
+    },
+
+    "AuditEvent": {
+      "type": "object",
+      "properties": {
+        "auditId": { "type": "string" },
+        "entityType": { "type": "string" },
+        "entityId": { "type": "string" },
+        "action": { "type": "string" },
+        "performedBy": { "type": "string" },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "oldValueHash": { "type": "string" },
+        "newValueHash": { "type": "string" }
+      }
+    }
+  },
+
+  "properties": {
+
+    "Party": { "$ref": "#/definitions/Party" },
+    "Person": { "$ref": "#/definitions/Person" },
+    "Organization": { "$ref": "#/definitions/Organization" },
+    "Role": { "$ref": "#/definitions/Role" },
+    "Relationship": { "$ref": "#/definitions/Relationship" },
+
+    "Customer360": { "$ref": "#/definitions/Customer360" },
+
+    "Store": { "$ref": "#/definitions/Store" },
+
+    "Transaction": { "$ref": "#/definitions/Transaction" },
+    "TransactionItem": { "$ref": "#/definitions/TransactionItem" },
+    "Merchandise": { "$ref": "#/definitions/Merchandise" },
+
+    "AMLTransactionProfile": {
+      "$ref": "#/definitions/AMLTransactionProfile"
+    },
+
+    "Scenario": { "$ref": "#/definitions/Scenario" },
+    "Rule": { "$ref": "#/definitions/Rule" },
+    "Alert": { "$ref": "#/definitions/Alert" },
+
+    "Case": { "$ref": "#/definitions/Case" },
+    "Workflow": { "$ref": "#/definitions/Workflow" },
+    "WorkflowTask": { "$ref": "#/definitions/WorkflowTask" },
+
+    "HumanApproval": { "$ref": "#/definitions/HumanApproval" },
+
+    "Model": { "$ref": "#/definitions/Model" },
+    "ModelScore": { "$ref": "#/definitions/ModelScore" },
+    "FeatureVector": { "$ref": "#/definitions/FeatureVector" },
+
+    "AgentRecommendation": {
+      "$ref": "#/definitions/AgentRecommendation"
+    },
+
+    "AgentExecution": {
+      "$ref": "#/definitions/AgentExecution"
+    },
+
+    "MCPToolExecution": {
+      "$ref": "#/definitions/MCPToolExecution"
+    },
+
+    "Evidence": { "$ref": "#/definitions/Evidence" },
+    "Document": { "$ref": "#/definitions/Document" },
+    "Attachment": { "$ref": "#/definitions/Attachment" },
+
+    "NarrativeGeneration": {
+      "$ref": "#/definitions/NarrativeGeneration"
+    },
+
+    "SARDecision": { "$ref": "#/definitions/SARDecision" },
+    "SAR": { "$ref": "#/definitions/SAR" },
+    "CTR": { "$ref": "#/definitions/CTR" },
+
+    "AuditEvent": { "$ref": "#/definitions/AuditEvent" }
+  }
+}

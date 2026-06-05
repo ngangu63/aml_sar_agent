@@ -1,0 +1,513 @@
+{
+"$schema": "https://json-schema.org/draft/2020-12/schema",
+"$id": "https://aml-platform/schemas/sar.schema.json",
+"title": "Suspicious Activity Report (SAR)",
+"description": "Production-grade SAR schema aligned with FinCEN SAR concepts",
+"type": "object",
+
+"required": [
+"sarId",
+"filing",
+"financialInstitution",
+"subjects",
+"suspiciousActivity",
+"narrative"
+],
+
+"properties": {
+
+```
+"sarId": {
+  "type": "string",
+  "format": "uuid"
+},
+
+"bsaTrackingId": {
+  "type": "string"
+},
+
+"filing": {
+  "$ref": "#/$defs/Filing"
+},
+
+"financialInstitution": {
+  "$ref": "#/$defs/FinancialInstitution"
+},
+
+"subjects": {
+  "type": "array",
+  "minItems": 1,
+  "items": {
+    "$ref": "#/$defs/Subject"
+  }
+},
+
+"accounts": {
+  "type": "array",
+  "items": {
+    "$ref": "#/$defs/Account"
+  }
+},
+
+"transactions": {
+  "type": "array",
+  "items": {
+    "$ref": "#/$defs/Transaction"
+  }
+},
+
+"alerts": {
+  "type": "array",
+  "items": {
+    "$ref": "#/$defs/Alert"
+  }
+},
+
+"case": {
+  "$ref": "#/$defs/Case"
+},
+
+"suspiciousActivity": {
+  "$ref": "#/$defs/SuspiciousActivity"
+},
+
+"lawEnforcementContact": {
+  "$ref": "#/$defs/LawEnforcementContact"
+},
+
+"narrative": {
+  "$ref": "#/$defs/Narrative"
+},
+
+"attachments": {
+  "type": "array",
+  "items": {
+    "$ref": "#/$defs/Attachment"
+  }
+},
+
+"approval": {
+  "$ref": "#/$defs/Approval"
+},
+
+"audit": {
+  "$ref": "#/$defs/Audit"
+}
+```
+
+},
+
+"$defs": {
+
+```
+"Filing": {
+  "type": "object",
+  "required": [
+    "filingType",
+    "filingDate"
+  ],
+  "properties": {
+    "filingType": {
+      "type": "string",
+      "enum": [
+        "INITIAL",
+        "CORRECTED",
+        "CONTINUING_ACTIVITY"
+      ]
+    },
+    "filingDate": {
+      "type": "string",
+      "format": "date"
+    },
+    "priorSarReference": {
+      "type": "string"
+    }
+  }
+},
+
+"FinancialInstitution": {
+  "type": "object",
+  "required": [
+    "institutionName"
+  ],
+  "properties": {
+    "institutionId": {
+      "type": "string"
+    },
+    "institutionName": {
+      "type": "string"
+    },
+    "ein": {
+      "type": "string"
+    },
+    "branchId": {
+      "type": "string"
+    },
+    "regulator": {
+      "type": "string"
+    },
+    "address": {
+      "$ref": "#/$defs/Address"
+    }
+  }
+},
+
+"Subject": {
+  "type": "object",
+  "required": [
+    "subjectId",
+    "subjectType"
+  ],
+  "properties": {
+
+    "subjectId": {
+      "type": "string"
+    },
+
+    "subjectType": {
+      "type": "string",
+      "enum": [
+        "PERSON",
+        "BUSINESS"
+      ]
+    },
+
+    "firstName": {
+      "type": "string"
+    },
+
+    "middleName": {
+      "type": "string"
+    },
+
+    "lastName": {
+      "type": "string"
+    },
+
+    "businessName": {
+      "type": "string"
+    },
+
+    "dateOfBirth": {
+      "type": "string",
+      "format": "date"
+    },
+
+    "taxId": {
+      "type": "string"
+    },
+
+    "nationality": {
+      "type": "string"
+    },
+
+    "occupation": {
+      "type": "string"
+    },
+
+    "riskRating": {
+      "type": "string",
+      "enum": [
+        "LOW",
+        "MEDIUM",
+        "HIGH",
+        "CRITICAL"
+      ]
+    },
+
+    "address": {
+      "$ref": "#/$defs/Address"
+    },
+
+    "phones": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+},
+
+"Account": {
+  "type": "object",
+  "properties": {
+    "accountId": {
+      "type": "string"
+    },
+    "accountNumber": {
+      "type": "string"
+    },
+    "accountType": {
+      "type": "string"
+    },
+    "currency": {
+      "type": "string"
+    },
+    "openDate": {
+      "type": "string",
+      "format": "date"
+    },
+    "closeDate": {
+      "type": "string",
+      "format": "date"
+    }
+  }
+},
+
+"Transaction": {
+  "type": "object",
+  "required": [
+    "transactionId",
+    "transactionDate",
+    "amount"
+  ],
+  "properties": {
+    "transactionId": {
+      "type": "string"
+    },
+    "transactionDate": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "amount": {
+      "type": "number"
+    },
+    "currency": {
+      "type": "string"
+    },
+    "transactionType": {
+      "type": "string"
+    },
+    "channel": {
+      "type": "string"
+    },
+    "originCountry": {
+      "type": "string"
+    },
+    "destinationCountry": {
+      "type": "string"
+    },
+    "merchantCategory": {
+      "type": "string"
+    }
+  }
+},
+
+"Alert": {
+  "type": "object",
+  "properties": {
+    "alertId": {
+      "type": "string"
+    },
+    "alertType": {
+      "type": "string"
+    },
+    "riskScore": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "ruleTriggered": {
+      "type": "string"
+    }
+  }
+},
+
+"Case": {
+  "type": "object",
+  "properties": {
+    "caseId": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string"
+    },
+    "investigator": {
+      "type": "string"
+    },
+    "openedDate": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "closedDate": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+},
+
+"SuspiciousActivity": {
+  "type": "object",
+  "required": [
+    "activityCategories",
+    "activityStartDate",
+    "activityEndDate"
+  ],
+  "properties": {
+
+    "activityCategories": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "STRUCTURING",
+          "THRESHOLD_AVOIDANCE",
+          "MONEY_LAUNDERING",
+          "FRAUD",
+          "IDENTITY_THEFT",
+          "TERRORIST_FINANCING",
+          "SANCTIONS_EVASION",
+          "HUMAN_TRAFFICKING",
+          "ELDER_FINANCIAL_ABUSE",
+          "CRYPTOCURRENCY_ABUSE",
+          "CYBERCRIME",
+          "TRADE_BASED_MONEY_LAUNDERING",
+          "UNUSUAL_CASH_ACTIVITY",
+          "SUSPICIOUS_WIRE_ACTIVITY"
+        ]
+      }
+    },
+
+    "activityStartDate": {
+      "type": "string",
+      "format": "date"
+    },
+
+    "activityEndDate": {
+      "type": "string",
+      "format": "date"
+    },
+
+    "totalAmount": {
+      "type": "number"
+    },
+
+    "structuringIndicators": {
+      "type": "object",
+      "properties": {
+        "belowCtrThreshold": {
+          "type": "boolean"
+        },
+        "multipleBranches": {
+          "type": "boolean"
+        },
+        "multipleAccounts": {
+          "type": "boolean"
+        },
+        "rapidCashDeposits": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+},
+
+"Narrative": {
+  "type": "object",
+  "required": [
+    "summary"
+  ],
+  "properties": {
+    "summary": {
+      "type": "string",
+      "maxLength": 50000
+    },
+    "analystAssessment": {
+      "type": "string"
+    },
+    "recommendedAction": {
+      "type": "string"
+    }
+  }
+},
+
+"LawEnforcementContact": {
+  "type": "object",
+  "properties": {
+    "agency": {
+      "type": "string"
+    },
+    "officerName": {
+      "type": "string"
+    },
+    "phone": {
+      "type": "string"
+    }
+  }
+},
+
+"Attachment": {
+  "type": "object",
+  "properties": {
+    "fileName": {
+      "type": "string"
+    },
+    "documentType": {
+      "type": "string"
+    },
+    "uri": {
+      "type": "string"
+    }
+  }
+},
+
+"Approval": {
+  "type": "object",
+  "properties": {
+    "approvedBy": {
+      "type": "string"
+    },
+    "approvalDate": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+},
+
+"Audit": {
+  "type": "object",
+  "properties": {
+    "createdBy": {
+      "type": "string"
+    },
+    "createdDate": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "lastUpdatedBy": {
+      "type": "string"
+    },
+    "lastUpdatedDate": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+},
+
+"Address": {
+  "type": "object",
+  "properties": {
+    "line1": {
+      "type": "string"
+    },
+    "line2": {
+      "type": "string"
+    },
+    "city": {
+      "type": "string"
+    },
+    "state": {
+      "type": "string"
+    },
+    "postalCode": {
+      "type": "string"
+    },
+    "country": {
+      "type": "string"
+    }
+  }
+}
+```
+
+}
+}
